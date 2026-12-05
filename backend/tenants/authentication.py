@@ -27,3 +27,8 @@ class TenantAPIKeyAuthentication(BaseAuthentication):
             raise AuthenticationFailed("Tenant is inactive.")
 
         return (tenant, api_key_obj)
+    
+    def  authenticate_header(self, request):
+        return 'X-API-KEY'
+
+    
