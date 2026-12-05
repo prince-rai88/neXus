@@ -80,3 +80,17 @@ class ServiceRequestTests(APITestCase):
         )
 
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_missing_model_name_returns_bad_request(self):
+        response = self.client.post(
+            self.url,
+            data={"query": "Hello Nexus"},
+            format="json",
+            headers={"X-API-KEY": self.raw_key},
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(
+            response.data,
+            {"error": "Both 'model_name' and 'query' are required."},
+        )
