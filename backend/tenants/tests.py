@@ -94,3 +94,17 @@ class ServiceRequestTests(APITestCase):
             response.data,
             {"error": "Both 'model_name' and 'query' are required."},
         )
+
+    def test_missing_query_returns_bad_request(self):
+        response = self.client.post(
+            self.url,
+            data={"model_name": "gpt-4"},
+            format="json",
+            headers={"X-API-KEY": self.raw_key},
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(
+            response.data,
+            {"error": "Both 'model_name' and 'query' are required."},
+        )
