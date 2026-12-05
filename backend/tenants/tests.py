@@ -15,3 +15,23 @@ class ServiceRequestTests(APITestCase):
             "model_name": "gpt-4",
             "query": "Hello Nexus",
         }
+
+    def test_valid_api_key_and_valid_request_returns_mock_response(self):
+        response = self.client.post(
+            self.url,
+            data=self.valid_payload,
+            format="json",
+            headers={"X-API-KEY": self.raw_key},
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            response.data,
+            {
+                "model_name": "gpt-4",
+                "query": "Hello Nexus",
+                "response": "Processed request for model 'gpt-4' with query 'Hello Nexus'",
+            },
+        )
+        self.assertEqual(response.renderer_context["request"].user, self.tenant)
+        self.assertEqual(response.renderer_context["request"].auth, self.api_key)
