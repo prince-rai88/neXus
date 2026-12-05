@@ -44,3 +44,13 @@ class ServiceRequestTests(APITestCase):
         )
 
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_invalid_api_key_is_rejected(self):
+        response = self.client.post(
+            self.url,
+            data=self.valid_payload,
+            format="json",
+            headers={"X-API-KEY": "invalid-api-key"},
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
