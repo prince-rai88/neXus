@@ -73,17 +73,21 @@ gemini_provider = GeminiProvider()
 
 
 # Provider selection
+MODEL_REGISTRY = {
+    "llama-3.3-70b-versatile": groq_provider,
+    "gemini-3.5-flash-lite": gemini_provider,
+}
+
+
 def get_provider(model_name):
+    provider = MODEL_REGISTRY.get(model_name)
 
-    if model_name.startswith(("llama-", "openai/")):
-        return groq_provider
+    if provider is None:
+        raise UnsupportedModelError(
+            f"Model '{model_name}' is not supported."
+        )
 
-    elif model_name.startswith("gemini-"):
-        return gemini_provider
-
-    raise UnsupportedModelError(
-        f"Model '{model_name}' is not supported."
-    )
+    return provider
 
 
 # Main service function
