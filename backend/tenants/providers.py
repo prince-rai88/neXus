@@ -46,12 +46,14 @@ class GroqProvider(BaseProvider):
                 ]
             )
 
+            usage = getattr(response, "usage", None)
+
             return {
                 "response": response.choices[0].message.content,
                 "usage": {
-                    "prompt_tokens": response.usage.prompt_tokens,
-                    "completion_tokens": response.usage.completion_tokens,
-                    "total_tokens": response.usage.total_tokens
+                    "prompt_tokens": getattr(usage, "prompt_tokens", None) if usage else None,
+                    "completion_tokens": getattr(usage, "completion_tokens", None) if usage else None,
+                    "total_tokens": getattr(usage, "total_tokens", None) if usage else None,
                 }
             }
         except APITimeoutError as e:
@@ -76,14 +78,14 @@ class GeminiProvider(BaseProvider):
                 contents=query
             )
 
-            usage = response.usage_metadata
+            usage = getattr(response, "usage_metadata", None)
 
             return {
                 "response": response.text,
                 "usage": {
-                    "prompt_tokens": usage.prompt_token_count if usage else None,
-                    "completion_tokens": usage.candidates_token_count if usage else None,
-                    "total_tokens": usage.total_token_count if usage else None
+                    "prompt_tokens": getattr(usage, "prompt_token_count", None) if usage else None,
+                    "completion_tokens": getattr(usage, "candidates_token_count", None) if usage else None,
+                    "total_tokens": getattr(usage, "total_token_count", None) if usage else None,
                 }
             }
 
