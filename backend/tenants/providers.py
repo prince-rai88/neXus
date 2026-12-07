@@ -15,7 +15,7 @@ class ProviderError(Exception):
     pass
 
 
-# Common provider interface
+# Base provider interface
 class BaseProvider(ABC):
 
     @abstractmethod
@@ -23,7 +23,7 @@ class BaseProvider(ABC):
         pass
 
 
-# Groq implementation
+# Groq provider
 class GroqProvider(BaseProvider):
 
     def __init__(self):
@@ -40,13 +40,20 @@ class GroqProvider(BaseProvider):
                 ]
             )
 
-            return response.choices[0].message.content
+            return {
+                "response": response.choices[0].message.content,
+                "usage": {
+                    "prompt_tokens": response.usage.prompt_tokens,
+                    "completion_tokens": response.usage.completion_tokens,
+                    "total_tokens": response.usage.total_tokens
+                }
+            }
 
         except Exception as e:
             raise ProviderError(f"Groq error: {e}") from e
 
 
-# Gemini implementation
+# Gemini provider
 class GeminiProvider(BaseProvider):
 
     def __init__(self):
@@ -61,46 +68,65 @@ class GeminiProvider(BaseProvider):
                 contents=query
             )
 
-            return response.text
+            usage = response.usage_metadata
+
+            return {
+                "response": response.text,
+                "usage": {
+                    "prompt_tokens": usage.prompt_token_count if usage else None,
+                    "completion_tokens": usage.candidates_token_count if usage else None,
+                    "total_tokens": usage.total_token_count if usage else None
+                }
+            }
 
         except Exception as e:
             raise ProviderError(f"Gemini error: {e}") from e
 
 
-# Initialize providers once
+# Initialize provider instances
 groq_provider = GroqProvider()
 gemini_provider = GeminiProvider()
 
 
-# Provider selection
+# Model registry
 MODEL_REGISTRY = {
-    "llama-3.3-70b-versatile": groq_provider,
-    "gemini-3.5-flash-lite": gemini_provider,
+    "openai/gpt-oss-120b": {
+        "provider": groq_provider,
+        "provider_name": "groq"
+    },
+    "gemini-3.5-flash-lite": {
+        "provider": gemini_provider,
+        "provider_name": "google"
+    }
 }
 
 
+# Provider selection
 def get_provider(model_name):
-    provider = MODEL_REGISTRY.get(model_name)
 
-    if provider is None:
+    model_config = MODEL_REGISTRY.get(model_name)
+
+    if model_config is None:
         raise UnsupportedModelError(
             f"Model '{model_name}' is not supported."
         )
 
-    return provider
+    return model_config
 
 
-# Main service function
+# Main generation function
 def generate_response(model_name, query):
 
-    provider = get_provider(model_name)
+    model_config = get_provider(model_name)
 
-    generated_text = provider.generate(
+    result = model_config["provider"].generate(
         model_name,
         query
     )
 
     return {
-        "model_name": model_name,
-        "response": generated_text
+        "model": model_name,
+        "provider": model_config["provider_name"],
+        "response": result["response"],
+        "usage": result["usage"]
     }
