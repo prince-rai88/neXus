@@ -19,3 +19,20 @@ def generate_api_key(tenant, key_name):
 
     # Return raw key once, along with the database object
     return raw_key, api_key
+
+from .models import UsageRecord
+
+
+def record_usage(tenant, api_key, response_data):
+    usage = response_data["usage"]
+
+    UsageRecord.objects.create(
+        tenant=tenant,
+        api_key=api_key,
+        key_name=api_key.key_name,
+        model_name=response_data["model"],
+        provider=response_data["provider"],
+        prompt_tokens=usage["prompt_tokens"] or 0,
+        completion_tokens=usage["completion_tokens"] or 0,
+        total_tokens=usage["total_tokens"] or 0
+    )
