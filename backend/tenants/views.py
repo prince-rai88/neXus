@@ -2,8 +2,7 @@ from rest_framework.decorators import api_view, authentication_classes, permissi
 from rest_framework.response import Response
 from .authentication import TenantAPIKeyAuthentication
 from .permissions import IsTenantAuthenticated
-from .providers import generate_response
-
+from .providers import UnsupportedModelError, generate_response, ProviderError
 
 # Create your views here.
 
@@ -15,5 +14,10 @@ def service_request(request):
     query = request.data.get('query')
     if not model_name or not query:
         return Response({"error": "Both 'model_name' and 'query' are required."}, status=400)
-    response = generate_response(model_name, query)
+    try:
+        response = generate_response(model_name, query)
+    except UnsupportedModelError as e:
+        return Response({"error": str(e)}, status=400)#bad request 
+    except ProviderError as e:
+        return Response({"error": str(e)}, status=502)#bad gateway
     return Response(response)
