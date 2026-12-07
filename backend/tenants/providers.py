@@ -5,7 +5,7 @@ from abc import ABC, abstractmethod
 from groq import Groq
 from google import genai
 from groq import APITimeoutError
-from google import APITimeoutError
+
 
 
 # Custom exceptions
@@ -34,7 +34,7 @@ class GroqProvider(BaseProvider):
     def __init__(self):
         self.client = Groq(
             api_key=os.environ.get("GROQ_API_KEY"),
-            timeout=30  # Set a timeout for API requests
+            timeout=15  # Set a timeout for API requests
         )
 
     def generate(self, model_name, query):
@@ -67,7 +67,6 @@ class GeminiProvider(BaseProvider):
     def __init__(self):
         self.client = genai.Client(
             api_key=os.environ.get("GOOGLE_API_KEY"),
-            timeout=30  # Set a timeout for API requests
         )
 
     def generate(self, model_name, query):
@@ -88,9 +87,7 @@ class GeminiProvider(BaseProvider):
                 }
             }
 
-        except APITimeoutError as e:
-            raise ProviderTimeoutError(f"Gemini API timeout: {e}") from e
-
+    
         except Exception as e:
             raise ProviderError(f"Gemini error: {e}") from e
 
