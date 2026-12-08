@@ -11,8 +11,6 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 
-import os
-from decimal import Decimal
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -24,6 +22,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 # SECURITY WARNING: keep the secret key used in production secret!
+import os
 from dotenv import load_dotenv
 
 load_dotenv(BASE_DIR / ".env")
@@ -143,17 +142,3 @@ MAILERS = {
         "BACKEND": "django.core.mail.backends.console.EmailBackend",
     },
 }
-
-# Token pricing per 1,000,000 tokens (USD)
-MODEL_PRICING = {
-    "openai/gpt-oss-120b": {
-        "input_per_million": Decimal("0.15"),
-        "output_per_million": Decimal("0.60"),
-    },
-    "gemini-3.5-flash-lite": {
-        "input_per_million": Decimal("0.10"),
-        "output_per_million": Decimal("0.40"),
-    },
-}
-
-DEFAULT_ESTIMATED_COMPLETION_TOKENS = 512
