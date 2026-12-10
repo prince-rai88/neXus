@@ -1,4 +1,5 @@
 from django.db import models
+from django.db.models import Q
 
 
 class Tenant(models.Model):
@@ -49,3 +50,4 @@ class UsageRecord(models.Model):
 
     def __str__(self):
         return f"{self.model_name} - {self.tenant.name}"
+
